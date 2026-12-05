@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oshiomogho Card Shop</title>
+<meta name="description" content="Collector's Choice by Oshiomogho — good cards, good prices, great finds. Football cards with checkout on eBay.">
+<script src="config.js"></script>
+<style>
+:root{
+  --bg:#fbfbfc; --paper:#fff; --ink:#111418; --ink2:#5d6572; --line:#e7e9ee; --accent:#1d4ed8; --accent2:#eaf0ff; --gold:#c9a227;
+  --sale:#0f8a4b; --sold:#8a1f2d; --offer:#475467; --pc:#6d28d9;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 6px 18px rgba(16,24,40,.07); --shadow2:0 14px 36px rgba(16,24,40,.16); --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit} button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1320px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:22px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.mark{width:38px;height:38px;border-radius:10px;background:conic-gradient(from 200deg,#1d4ed8,#7c3aed,#db2777,#f59e0b,#1d4ed8);display:grid;place-items:center;color:#fff;font-weight:800;font-size:14px;letter-spacing:-.04em;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.logo span{display:flex;flex-direction:column;line-height:1.05}
+.logo small{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.logo b{font-size:19px;letter-spacing:-.02em}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{text-decoration:none;padding:8px 12px;border-radius:99px;font-weight:550;color:var(--ink2)}
+nav a.on,nav a:hover{color:var(--ink);background:#f1f3f6}
+.cartbtn{position:relative;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 14px;cursor:pointer;font-weight:600}
+.cartbtn i{position:absolute;top:-6px;right:-6px;background:var(--accent);color:#fff;font-style:normal;font-size:11px;min-width:19px;height:19px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+.burger{display:none;border:0;background:none;font-size:22px;cursor:pointer}
+/* hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;margin:22px 0 8px;min-height:360px;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;
+  background:radial-gradient(1200px 400px at 85% 20%,#e9e4ff 0,transparent 60%),radial-gradient(900px 500px at 10% 110%,#dff3ff 0,transparent 55%),#fff;border:1px solid var(--line)}
+.hero .copy{padding:46px 48px}
+.hero small{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink2)}
+.hero h1{font-size:52px;line-height:1.02;letter-spacing:-.035em;margin:6px 0 10px}
+.hero p.tag{font-size:19px;color:var(--ink2);margin:0 0 22px}
+.big-search{display:flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 18px;box-shadow:var(--shadow);max-width:520px}
+.big-search input{border:0;outline:0;flex:1;background:transparent;font-size:16px}
+.big-search button{border:0;background:var(--ink);color:#fff;border-radius:99px;padding:10px 20px;font-weight:650;cursor:pointer}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:var(--ink2);font-size:13.5px}
+.trust span:before{content:"✓";color:var(--sale);font-weight:800;margin-right:6px}
+.fan{position:relative;height:340px}
+.fan .meta{display:none}
+.banner{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
+.banner.on{opacity:1}
+/* sections */
+section.row{margin:40px 0}
+.rowhead{display:flex;align-items:end;justify-content:space-between;margin-bottom:14px}
+.rowhead h2{margin:0;font-size:24px;letter-spacing:-.02em}
+.rowhead a{color:var(--accent);font-weight:600;text-decoration:none;font-size:14px}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(168px,190px);gap:18px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory}
+.strip>*{scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:20px}
+.grid>*,.strip>*{min-width:0}
+/* tiles */
+.tile{perspective:1100px;cursor:pointer}
+.card{position:relative;aspect-ratio:5/7;transition:transform .65s cubic-bezier(.2,.7,.2,1);transform-style:preserve-3d}
+.tile.slab .card{aspect-ratio:5/8.3}
+.tile.flipped .card{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px}
+.face.back{transform:rotateY(180deg)}
+.face img{max-width:100%;max-height:100%;object-fit:contain;border-radius:5px}
+.tile:hover .face{box-shadow:var(--shadow2)}
+.holo{position:absolute;inset:0;pointer-events:none;border-radius:var(--r);opacity:0;transition:opacity .25s;mix-blend-mode:color-dodge;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.6),rgba(255,255,255,0) 42%),
+  linear-gradient(115deg,transparent 20%,rgba(0,220,255,.22) 40%,rgba(255,235,0,.18) 55%,transparent 75%);background-size:100% 100%,220% 220%;background-position:center,var(--hx,50%) 50%}
+.tile:hover .holo{opacity:.85}
+.ph{width:100%;height:100%;border-radius:7px;background:linear-gradient(160deg,#f0f3f8,#e1e7f0);display:flex;flex-direction:column;justify-content:flex-end;padding:12px;color:#344054;font-weight:650;font-size:13px;line-height:1.25}
+.ph small{font-weight:500;color:#667085;font-size:11px;margin-top:3px}
+.badge{position:absolute;top:8px;left:8px;z-index:2;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#fff;border-radius:6px;padding:3px 7px}
+.b-sale{background:var(--sale)} .b-sold{background:var(--sold)} .b-offer{background:var(--offer)} .b-pc{background:var(--pc)}
+.ribbon{position:absolute;top:8px;right:8px;z-index:2;background:#e11d48;color:#fff;font-size:10.5px;font-weight:700;border-radius:6px;padding:3px 7px}
+.zoom{position:absolute;bottom:8px;right:8px;z-index:3;width:30px;height:30px;border-radius:99px;border:0;background:rgba(255,255,255,.94);box-shadow:var(--shadow);cursor:pointer;opacity:0;transition:opacity .2s}
+.tile:hover .zoom{opacity:1}
+.meta{padding:9px 2px 0}
+.meta .p{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .s{color:var(--ink2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .pr{font-weight:750;margin-top:2px;font-variant-numeric:tabular-nums}
+.meta .pr s{color:var(--ink2);font-weight:500;margin-right:5px}
+.meta .pr.off{color:var(--ink2);font-weight:550;font-size:13px}
+/* team wall */
+.teams{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.div{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.div h5{margin:0 0 8px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.team{display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:9px;cursor:pointer;text-decoration:none}
+.team:hover{background:#f3f5f8}
+.team em{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:800;font-size:11px;flex:none}
+.team b{display:block;font-size:14px;line-height:1.15}
+.team small{color:var(--ink2);font-size:11.5px}
+.team .n{margin-left:auto;color:var(--ink2);font-size:12px}
+/* testimonials */
+.quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.quote{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.quote p{margin:0 0 10px;font-size:15px}
+.quote small{color:var(--ink2)}
+.stars{color:var(--gold);letter-spacing:2px;margin-bottom:6px}
+.names{display:flex;flex-wrap:wrap;gap:10px}
+.name{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none}
+.name:hover{border-color:var(--ink)}
+.name small{color:var(--ink2);font-weight:500;margin-left:6px}
+.ig{display:flex;align-items:center;justify-content:space-between;gap:20px;background:linear-gradient(110deg,#111418,#2a2f3a);color:#fff;border-radius:22px;padding:28px 32px}
+.ig h3{margin:0 0 4px;font-size:22px}.ig p{margin:0;color:#c7ccd6}
+.btn{display:inline-block;border:0;border-radius:99px;padding:11px 20px;font-weight:650;cursor:pointer;text-decoration:none;text-align:center}
+.btn.pri{background:var(--ink);color:#fff} .btn.light{background:#fff;color:var(--ink)} .btn.sec{background:#f1f3f6} .btn.blue{background:var(--accent);color:#fff}
+/* shop */
+.shop{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;margin:24px 0 50px}
+.filters{position:sticky;top:84px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.filters h4{margin:14px 0 7px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)} .filters h4:first-child{margin-top:0}
+.filters select,.filters input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 11px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;color:var(--ink2)}
+.bar select{border:1px solid var(--line);border-radius:9px;padding:7px 9px;background:#fff}
+.active{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.active button{border:0;background:var(--accent2);color:var(--accent);border-radius:99px;padding:5px 11px;font-weight:600;font-size:13px;cursor:pointer}
+.fbtn{display:none}
+/* pages */
+.page{max-width:820px;margin:34px auto 60px}
+.page h1{font-size:40px;letter-spacing:-.03em;margin:0 0 8px}
+.lead{font-size:18px;color:var(--ink2);margin:0 0 24px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--ink2)}
+.form input,.form textarea{border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-weight:450;color:var(--ink);background:#fff}
+.form .wide{grid-column:1/-1}
+.form .check{flex-direction:row;align-items:center;font-weight:500}
+.hp{position:absolute;left:-9999px}
+.faq details{border-bottom:1px solid var(--line);padding:14px 0}
+.faq summary{font-weight:650;cursor:pointer;font-size:16px}
+.faq p{color:var(--ink2);margin:8px 0 0}
+.map{display:grid;grid-template-columns:repeat(11,1fr);gap:4px;max-width:560px}
+.map div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px;color:var(--ink2)}
+.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.rates{width:100%;border-collapse:collapse;margin-top:8px}
+.rates td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}.rates td:first-child{font-weight:650;width:38%}
+/* overlay */
+.ov{position:fixed;inset:0;z-index:60;background:rgba(12,15,20,.55);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.det{position:relative;background:#fff;border-radius:22px;max-width:1000px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.05fr 1fr;box-shadow:var(--shadow2)}
+.det .stage{background:#f3f5f8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;min-height:480px}
+.det .stage .tile{width:min(350px,100%)} .det .stage .tile.zoomed{transform:scale(1.35);transition:transform .3s;cursor:zoom-out;z-index:5}
+.det .info{padding:30px}
+.det h2{font-size:26px;letter-spacing:-.02em;margin:0 0 4px}
+.det .t{color:var(--ink2);font-size:13.5px;margin-bottom:14px}
+.det .price{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:6px 0 16px}
+.det .price s{font-size:18px;color:var(--ink2);font-weight:500;margin-right:8px}
+.cchips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+.cchip{border:0;background:var(--accent2);color:var(--accent);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:650;cursor:pointer}
+.specs{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:16px 0;font-size:14px}
+.specs small{display:block;color:var(--ink2);font-size:12px}
+.dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.note{font-size:13px;color:var(--ink2);margin-top:14px}
+.x{position:absolute;top:14px;right:16px;border:0;background:rgba(255,255,255,.95);width:38px;height:38px;border-radius:99px;font-size:22px;cursor:pointer;box-shadow:var(--shadow);z-index:6}
+/* cart */
+.cart{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);background:#fff;z-index:70;box-shadow:-10px 0 40px rgba(0,0,0,.14);transform:translateX(105%);transition:transform .3s;display:flex;flex-direction:column}
+.cart.on{transform:none}
+.cart header{position:static;display:flex;justify-content:space-between;align-items:center;padding:18px 20px;background:#fff}
+.cart header h3{margin:0}
+.citems{flex:1;overflow:auto;padding:6px 20px}
+.citem{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.citem .th{width:46px;height:64px;border-radius:6px;background:#f1f3f6;display:grid;place-items:center;overflow:hidden;flex:none}
+.citem .th img{max-width:100%;max-height:100%}
+.citem div{flex:1;min-width:0;font-size:13.5px}
+.citem b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.citem button{border:0;background:none;color:var(--ink2);cursor:pointer;font-size:18px}
+.cfoot{padding:18px 20px;border-top:1px solid var(--line)}
+.cfoot .form{grid-template-columns:1fr}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:65;display:none}.scrim.on{display:block}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:12px;z-index:90;display:none}
+footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--ink2);font-size:14px;margin-top:40px}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.empty{padding:60px;text-align:center;color:var(--ink2)}
+.pcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+@media (max-width:980px){
+  .hero{grid-template-columns:1fr}.fan{display:none}.hero .copy{padding:32px 24px}.hero h1{font-size:38px}
+  .teams{grid-template-columns:repeat(2,1fr)} .quotes{grid-template-columns:1fr}
+  .shop{grid-template-columns:minmax(0,1fr)} .filters{display:none;position:fixed;inset:0;z-index:50;max-height:none;border-radius:0}
+  .filters.on{display:block} .fbtn{display:inline-block}
+  .det{grid-template-columns:1fr} .det .stage{min-height:340px}
+  nav{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;padding:10px 20px;border-bottom:1px solid var(--line)}
+  nav.on{display:flex} .burger{display:block;margin-left:auto} .cartbtn{margin-left:0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 12px} .logo b{font-size:16px} .mark{width:32px;height:32px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .strip{grid-auto-columns:minmax(118px,130px);gap:10px}
+  .grid .face{padding:4px;border-radius:8px} .grid .badge{font-size:7.5px;padding:2px 4px;top:4px;left:4px} .grid .ribbon{font-size:7.5px;padding:2px 4px}
+  .grid .meta .s,.grid .zoom{display:none} .grid .meta .p{font-size:11px} .grid .meta .pr{font-size:11px} .grid .ph{font-size:9px;padding:5px} .grid .ph small{display:none}
+  .teams{grid-template-columns:1fr} .form{grid-template-columns:1fr} .ig{flex-direction:column;align-items:flex-start}
+  .page h1{font-size:30px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hbar">
+    <a class="logo" href="#/"><div class="mark">CC</div><span><small id="brandTop"></small><b id="brandName"></b></span></a>
+    <nav id="nav"><a href="#/" data-r="home">Home</a><a href="#/shop" data-r="shop">Shop</a><a href="#/first-dibs" data-r="first-dibs">First Dibs</a><a href="#/about" data-r="about">About</a><a href="#/faq" data-r="faq">FAQ</a></nav>
+    <button class="burger" id="burger" aria-label="Menu">&#9776;</button>
+    <button class="cartbtn" id="cartbtn">Lot <i id="ccount">0</i></button>
+  </div>
+</header>
+<main id="app"><div class="empty">Loading cards…</div></main>
+<footer><div class="wrap"><span id="foot"></span><span>Checkout and buyer protection through eBay.</span></div></footer>
+
+<div class="ov" id="ov"><div class="det" id="det"></div></div>
+<div class="scrim" id="scrim"></div>
+<aside class="cart" id="cart"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+var S = window.SHOP || {};
+var CARDS = [], QUOTES = [], ROUTE = '', BYID = {}, LASTH = null;
+var LS = { get: function(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+var LOT = LS.get('lot', []), WATCH = LS.get('watch', []);
+var F = { q: '', player: '', team: '', set: '', year: '', parallel: '', flags: [], show: ['For sale', 'Open to offers'], sort: 'binder' };
+
+var DIVS = [
+  ['AFC East', [['Bills','Buffalo Bills','BUF','#00338D',''],['Dolphins','Miami Dolphins','MIA','#008E97',''],['Patriots','New England Patriots','NE','#002244','Boston'],['Jets','New York Jets','NYJ','#125740','']]],
+  ['AFC North', [['Ravens','Baltimore Ravens','BAL','#241773',''],['Bengals','Cincinnati Bengals','CIN','#FB4F14',''],['Browns','Cleveland Browns','CLE','#311D00',''],['Steelers','Pittsburgh Steelers','PIT','#101820','']]],
+  ['AFC South', [['Texans','Houston Texans','HOU','#03202F',''],['Colts','Indianapolis Colts','IND','#002C5F','Baltimore'],['Jaguars','Jacksonville Jaguars','JAX','#006778',''],['Titans','Tennessee Titans','TEN','#0C2340','Houston Oilers']]],
+  ['AFC West', [['Broncos','Denver Broncos','DEN','#FB4F14',''],['Chiefs','Kansas City Chiefs','KC','#E31837','Dallas Texans'],['Raiders','Las Vegas Raiders','LV','#000000','Oakland, Los Angeles'],['Chargers','Los Angeles Chargers','LAC','#0080C6','San Diego']]],
+  ['NFC East', [['Cowboys','Dallas Cowboys','DAL','#041E42',''],['Giants','New York Giants','NYG','#0B2265',''],['Eagles','Philadelphia Eagles','PHI','#004C54',''],['Commanders','Washington Commanders','WAS','#5A1414','Washington']]],
+  ['NFC North', [['Bears','Chicago Bears','CHI','#0B162A',''],['Lions','Detroit Lions','DET','#0076B6',''],['Packers','Green Bay Packers','GB','#203731',''],['Vikings','Minnesota Vikings','MIN','#4F2683','']]],
+  ['NFC South', [['Falcons','Atlanta Falcons','ATL','#A71930',''],['Panthers','Carolina Panthers','CAR','#0085CA',''],['Saints','New Orleans Saints','NO','#101820',''],['Buccaneers','Tampa Bay Buccaneers','TB','#D50A0A','']]],
+  ['NFC West', [['Cardinals','Arizona Cardinals','ARI','#97233F','St. Louis, Phoenix'],['Rams','Los Angeles Rams','LAR','#003594','St. Louis'],['49ers','San Francisco 49ers','SF','#AA0000',''],['Seahawks','Seattle Seahawks','SEA','#002244','']]]
+];
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function money(n){ return n == null || isNaN(n) ? '' : '$' + (+n).toFixed(2); }
+function yes(v){ return v && !/^(no|false)$/i.test(String(v)); }
+function toast(m){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.display = 'none'; }, 2600); }
+function pubStatus(s){ if (s === 'For sale') return 'For sale'; if (s === 'Sold') return 'Sold'; if (/Personal|Set chase|Rainbow/.test(s)) return 'My collection'; return 'Open to offers'; }
+function nowPrice(c){ return c.discount && c.price && +c.discount < c.price ? +c.discount : c.price; }
+function storeUrl(q){ return 'https://www.ebay.com/sch/i.html?_ssn=' + encodeURIComponent(S.ebayUser) + (q ? '&_nkw=' + encodeURIComponent(q) : ''); }
+function ebayUrl(c){ return c.ebayId ? 'https://www.ebay.com/itm/' + encodeURIComponent(c.ebayId) : storeUrl([c.player, c.year, c.set, c.parallel].filter(String).join(' ')); }
+
+$('brandTop').textContent = S.brandTop; $('brandName').textContent = S.brand;
+$('foot').textContent = '© ' + new Date().getFullYear() + ' ' + S.brandTop + ' ' + S.brand + ' · ' + S.tagline;
+
+function load(){
+  var done = function(d){ CARDS = (d.cards || d).map(function(c){ c.pub = pubStatus(c.status); BYID[c.id] = c; return c; }); QUOTES = d.testimonials || []; route(); };
+  if (window.PREVIEW_DATA) return done(window.PREVIEW_DATA);
+  fetch(S.feedUrl || 'cards.json').then(function(r){ return r.json(); }).then(done).catch(function(){
+    $('app').innerHTML = '<div class="empty">Cards are taking a moment to load. <a href="' + storeUrl() + '">Shop the eBay store</a> meanwhile.</div>';
+  });
+}
+
+// ---------- tiles ----------
+function face(c, side){
+  var src = side === 'back' ? c.back : c.front;
+  var label = esc(c.player || c.title), sub = esc([c.year, c.set, c.parallel].filter(String).join(' · '));
+  if (src) return '<img loading="lazy" src="' + esc(src) + '" alt="' + esc(c.title) + '" data-l="' + label + '" data-s="' + sub + '">';
+  return '<div class="ph">' + label + '<small>' + sub + '</small></div>';
+}
+document.addEventListener('error', function(e){ var i = e.target; if (i.tagName !== 'IMG' || !i.dataset.l) return; var d = document.createElement('div'); d.className = 'ph'; d.textContent = i.dataset.l; var s = document.createElement('small'); s.textContent = i.dataset.s; d.appendChild(s); i.replaceWith(d); }, true);
+function badge(c){
+  var m = { 'For sale': 'b-sale', 'Sold': 'b-sold', 'Open to offers': 'b-offer', 'My collection': 'b-pc' };
+  return '<span class="badge ' + m[c.pub] + '">' + c.pub + '</span>';
+}
+function priceLine(c){
+  if (c.pub === 'For sale') return c.discount && +c.discount < c.price ? '<div class="pr"><s>' + money(c.price) + '</s>' + money(c.discount) + '</div>' : '<div class="pr">' + money(c.price) + '</div>';
+  if (c.pub === 'Open to offers') return '<div class="pr off">Make an offer</div>';
+  if (c.pub === 'Sold') return '<div class="pr off">Sold</div>';
+  return '<div class="pr off">Not for sale</div>';
+}
+function tile(c){
+  var sale = c.pub === 'For sale' && c.discount && +c.discount < c.price;
+  return '<div class="tile' + (c.graded ? ' slab' : '') + '" data-id="' + esc(c.id) + '"><div class="card"><div class="face front">' + badge(c) + (sale ? '<span class="ribbon">Sale</span>' : '') + face(c, 'front') +
+    '<div class="holo"></div><button class="zoom" data-open="1" aria-label="Details">&#x2922;</button></div>' +
+    (c.back ? '<div class="face back">' + face(c, 'back') + '<div class="holo"></div><button class="zoom" data-open="1" aria-label="Details">&#x2922;</button></div>' : '') +
+    '</div><div class="meta"><div class="p">' + esc(c.player || c.title) + '</div><div class="s">' + esc([c.year, c.set, c.parallel].filter(String).join(' · ')) + '</div>' + priceLine(c) + '</div></div>';
+}
+document.addEventListener('click', function(e){
+  var t = e.target.closest('.tile[data-id]'); if (!t || e.target.closest('.det')) return;
+  var c = BYID[t.dataset.id];
+  if (e.target.closest('[data-open]') || !c.back || window.innerWidth < 560) openCard(c); else t.classList.toggle('flipped');
+});
+document.addEventListener('pointermove', function(e){
+  var t = e.target.closest && e.target.closest('.tile'); if (!t) return;
+  var r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+  t.style.setProperty('--mx', x + '%'); t.style.setProperty('--my', y + '%'); t.style.setProperty('--hx', (100 - x) + '%');
+});
+
+// ---------- router ----------
+function parseHash(){
+  var h = location.hash.replace(/^#\/?/, ''); var parts = h.split('?'); var q = {};
+  (parts[1] || '').split('&').forEach(function(kv){ if (!kv) return; var a = kv.split('='); q[a[0]] = decodeURIComponent((a[1] || '').replace(/\+/g, ' ')); });
+  return { path: parts[0] || '', q: q };
+}
+function go(h){ location.hash = h; }
+window.addEventListener('hashchange', route);
+function route(){
+  var r = parseHash(), p = r.path.split('/');
+  $('nav').classList.remove('on');
+  if (p[0] === 'card' && BYID[p[1]]){ if (!ROUTE) renderHome(); openCard(BYID[p[1]], true); return; }
+  if (LASTH !== null && location.hash === LASTH && $('ov').classList.contains('on')){ closeCard(true); return; }
+  closeCard(true);
+  LASTH = location.hash;
+  ROUTE = p[0] || 'home';
+  document.querySelectorAll('nav a').forEach(function(a){ a.classList.toggle('on', a.dataset.r === ROUTE); });
+  if (ROUTE === 'shop') renderShop(r.q);
+  else if (ROUTE === 'first-dibs') renderDibs(r.q);
+  else if (ROUTE === 'about') renderAbout();
+  else if (ROUTE === 'faq') renderFaq();
+  else renderHome();
+  window.scrollTo(0, 0);
+}
+
+// ---------- home ----------
+function forSale(){ return CARDS.filter(function(c){ return c.pub === 'For sale'; }); }
+function row(title, cards, link){
+  if (!cards.length) return '';
+  return '<section class="row"><div class="rowhead"><h2>' + title + '</h2>' + (link ? '<a href="' + link + '">See all →</a>' : '') + '</div><div class="strip">' + cards.map(tile).join('') + '</div></section>';
+}
+function renderHome(){
+  var fs = forSale();
+  var featured = CARDS.filter(function(c){ return yes(c.featured) && c.pub !== 'Sold'; });
+  var top = fs.slice().sort(function(a, b){ return nowPrice(b) - nowPrice(a); }).slice(0, 14);
+  var graded = CARDS.filter(function(c){ return c.graded && c.pub !== 'Sold'; }).slice(0, 14);
+  var weekAgo = Date.now() - 7 * 864e5;
+  var fresh = fs.filter(function(c){ return c.listedOn && Date.parse(c.listedOn) >= weekAgo; }).sort(function(a, b){ return Date.parse(b.listedOn) - Date.parse(a.listedOn); });
+  if (!fresh.length) fresh = fs.slice().sort(function(a, b){ return (Date.parse(b.listedOn) || 0) - (Date.parse(a.listedOn) || 0); }).slice(0, 14);
+  var fan = (featured.length ? featured : top).slice(0, 3);
+  var counts = {}; fs.forEach(function(c){ counts[c.player] = (counts[c.player] || 0) + 1; });
+  var hot = (S.hotNames || []).map(function(n){ return '<a class="name" href="#/shop?player=' + encodeURIComponent(n) + '">' + esc(n) + (counts[n] ? '<small>' + counts[n] + '</small>' : '') + '</a>'; }).join('');
+  var h = '<div class="wrap"><div class="hero">' + (S.banners || []).map(function(b, i){ return '<div class="banner' + (i ? '' : ' on') + '" style="background-image:url(' + esc(b) + ')"></div>'; }).join('') +
+    '<div class="copy" style="position:relative"><small>' + esc(S.brandTop) + '</small><h1>' + esc(S.brand) + '</h1><p class="tag">' + esc(S.tagline) + '</p>' +
+    '<form class="big-search" id="hs"><input name="q" placeholder="Search a player, team, set or parallel" autocomplete="off"><button>Search</button></form>' +
+    '<div class="trust">' + (S.trust || []).map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div>' +
+    '<div class="fan">' + fan.map(function(c, i){ var rot = [-12, 0, 12][i], dx = [-170, -85, 0][i]; return '<div style="position:absolute;left:50%;top:' + (i === 1 ? 10 : 40) + 'px;width:170px;transform:translateX(' + dx + 'px) rotate(' + rot + 'deg)">' + tile(c) + '</div>'; }).join('') + '</div></div>';
+  h += row('Featured', featured.slice(0, 14), '#/shop?featured=1');
+  h += row('Top cards for sale', top, '#/shop?sort=price');
+  h += row('New this week', fresh.slice(0, 14), '#/shop?sort=new');
+  h += row('Graded showcase', graded, '#/shop?graded=1');
+  if (hot) h += '<section class="row"><div class="rowhead"><h2>Hot names</h2></div><div class="names">' + hot + '</div></section>';
+  h += quotesHtml();
+  h += '<section class="row"><div class="rowhead"><h2>Shop by team</h2><a href="#/shop">All teams →</a></div>' + teamWall() + '</section>';
+  h += '<section class="row"><div class="ig"><div><h3>See new pulls first on Instagram</h3><p>Fresh listings, graded designs and Rams cards from @' + esc(S.instagram) + '</p></div><a class="btn light" target="_blank" rel="noopener" href="https://www.instagram.com/' + esc(S.instagram) + '/">Follow @' + esc(S.instagram) + '</a></div></section></div>';
+  $('app').innerHTML = h;
+  $('hs').onsubmit = function(e){ e.preventDefault(); go('#/shop?q=' + encodeURIComponent(this.q.value)); };
+  if ((S.banners || []).length > 1){ var i = 0; clearInterval(window._bn); window._bn = setInterval(function(){ var b = document.querySelectorAll('.banner'); if (!b.length) return; b[i].classList.remove('on'); i = (i + 1) % b.length; b[i].classList.add('on'); }, 6000); }
+}
+function quotesHtml(){
+  var q = QUOTES.length ? QUOTES : [];
+  if (!q.length) return '';
+  return '<section class="row"><div class="rowhead"><h2>What buyers say</h2><a target="_blank" rel="noopener" href="https://www.ebay.com/fdbk/feedback_profile/' + esc(S.ebayUser) + '">All eBay feedback →</a></div><div class="quotes">' +
+    q.slice(0, 6).map(function(r){ return '<div class="quote"><div class="stars">★★★★★</div><p>' + esc(r[0]) + '</p><small>' + esc(r[1] || 'eBay buyer') + (r[2] ? ' · ' + esc(r[2]) : '') + '</small></div>'; }).join('') + '</div></section>';
+}
+function teamWall(){
+  var n = {}; CARDS.forEach(function(c){ if (c.pub !== 'Sold' && c.team) n[c.team] = (n[c.team] || 0) + 1; });
+  return '<div class="teams">' + DIVS.map(function(d){
+    return '<div class="div"><h5>' + d[0] + '</h5>' + d[1].map(function(t){
+      return '<a class="team" href="#/shop?team=' + encodeURIComponent(t[1]) + '"><em style="background:' + t[3] + '">' + t[2] + '</em><span><b>' + t[0] + '</b>' + (t[4] ? '<small>incl. ' + esc(t[4]) + '</small>' : '') + '</span><span class="n">' + (n[t[1]] || '') + '</span></a>';
+    }).join('') + '</div>';
+  }).join('') + '</div>';
+}
+
+// ---------- shop ----------
+var FLAGS = [['auto','Auto'],['numbered','Numbered'],['rookie','Rookie'],['graded','Graded'],['watch','My watchlist']];
+function renderShop(q){
+  F = { q: q.q || '', player: q.player || '', team: q.team || '', set: q.set || '', year: q.year || '', parallel: q.parallel || '', flags: [], show: ['For sale', 'Open to offers'], sort: q.sort || 'binder' };
+  if (q.graded) F.flags.push('graded'); if (q.featured) F.featured = 1; if (q.watch) F.flags.push('watch');
+  if (q.show) F.show = q.show.split(',');
+  $('app').innerHTML = '<div class="wrap shop"><aside class="filters" id="filters"></aside><div><div class="bar"><span id="count"></span><span><button class="btn sec fbtn" id="fbtn">Filters</button> <select id="sort">' +
+    '<option value="binder">Player A–Z</option><option value="price">Price: high to low</option><option value="low">Price: low to high</option><option value="new">Newest</option></select></span></div><div class="active" id="active"></div><div class="grid" id="grid"></div><button class="btn sec" id="more" style="display:block;margin:26px auto" hidden>Show more</button></div></div>';
+  $('sort').value = F.sort === 'price' ? 'price' : F.sort;
+  filtersUi(); shopApply();
+  $('sort').onchange = function(){ F.sort = this.value; shopApply(); };
+  $('fbtn').onclick = function(){ $('filters').classList.add('on'); };
+  $('more').onclick = shopMore;
+}
+function opts(field, pool){
+  var m = {}; pool.forEach(function(c){ if (c[field]) m[c[field]] = (m[c[field]] || 0) + 1; });
+  return Object.keys(m).sort(function(a, b){ return field === 'year' ? b.localeCompare(a) : a.localeCompare(b); });
+}
+function filtersUi(){
+  var pool = CARDS.filter(function(c){ return c.pub !== 'My collection'; });
+  var h = '<h4>Search</h4><input type="search" id="fq" placeholder="Player, set, parallel…" value="' + esc(F.q) + '">';
+  h += '<h4>Show</h4><div class="chips">' + ['For sale', 'Open to offers', 'Sold'].map(function(s){ return '<button class="chip' + (F.show.indexOf(s) >= 0 ? ' on' : '') + '" data-show="' + s + '">' + s + '</button>'; }).join('') + '</div>';
+  h += '<h4>Card has</h4><div class="chips">' + FLAGS.map(function(f){ return '<button class="chip' + (F.flags.indexOf(f[0]) >= 0 ? ' on' : '') + '" data-flag="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>';
+  [['player','Player'],['team','Team'],['set','Set'],['year','Year'],['parallel','Parallel']].forEach(function(p){
+    h += '<h4>' + p[1] + '</h4><select data-f="' + p[0] + '"><option value="">All</option>' + opts(p[0], pool).map(function(v){ return '<option' + (F[p[0]] === v ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join('') + '</select>';
+  });
+  h += '<h4></h4><button class="btn sec" id="fclear" style="width:100%">Clear all</button><button class="btn pri fbtn" id="fdone" style="width:100%;margin-top:8px">Show cards</button>';
+  $('filters').innerHTML = h;
+  $('filters').onclick = function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.show){ tog(F.show, b.dataset.show); b.classList.toggle('on'); shopApply(); }
+    if (b.dataset.flag){ tog(F.flags, b.dataset.flag); b.classList.toggle('on'); shopApply(); }
+    if (b.id === 'fclear'){ go('#/shop'); }
+    if (b.id === 'fdone'){ $('filters').classList.remove('on'); }
+  };
+  $('filters').onchange = function(e){ var f = e.target.dataset.f; if (f){ F[f] = e.target.value; shopApply(); } };
+  $('fq').oninput = function(){ F.q = this.value; clearTimeout(this._t); this._t = setTimeout(shopApply, 140); };
+}
+function tog(a, v){ var i = a.indexOf(v); if (i >= 0) a.splice(i, 1); else a.push(v); }
+var VIEW = [], SHOWN = 0;
+function shopApply(){
+  VIEW = CARDS.filter(function(c){
+    if (F.show.indexOf(c.pub) < 0) return false;
+    if (F.featured && !yes(c.featured)) return false;
+    var keys = ['player','team','set','year','parallel'];
+    for (var i = 0; i < keys.length; i++) if (F[keys[i]] && String(c[keys[i]]) !== F[keys[i]]) return false;
+    for (var j = 0; j < F.flags.length; j++){ var f = F.flags[j]; if (f === 'watch' ? WATCH.indexOf(c.id) < 0 : !yes(c[f])) return false; }
+    if (F.q){ var hay = (c.title + ' ' + c.player + ' ' + c.set + ' ' + c.parallel + ' ' + c.team).toLowerCase();
+      var w = F.q.toLowerCase().split(/\s+/).filter(String); for (var k = 0; k < w.length; k++) if (hay.indexOf(w[k]) < 0) return false; }
+    return true;
+  });
+  var key = function(c){ return [(c.player || '~').toLowerCase(), c.year || '', (c.set || '').toLowerCase(), (c.parallel || '').toLowerCase()].join('|'); };
+  var srt = { price: function(a, b){ return (nowPrice(b) || 0) - (nowPrice(a) || 0); }, low: function(a, b){ return (nowPrice(a) || 1e9) - (nowPrice(b) || 1e9); },
+    'new': function(a, b){ return (Date.parse(b.listedOn) || 0) - (Date.parse(a.listedOn) || 0); },
+    binder: function(a, b){ var x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : 0; } };
+  VIEW.sort(srt[F.sort] || srt.binder);
+  SHOWN = 0; $('grid').innerHTML = VIEW.length ? '' : '<div class="empty">No cards match. Try clearing a filter, or <a href="' + storeUrl(F.q || F.player) + '" target="_blank" rel="noopener">search the eBay store</a>.</div>';
+  shopMore();
+  $('count').textContent = VIEW.length.toLocaleString() + ' card' + (VIEW.length === 1 ? '' : 's');
+  var act = ['player','team','set','year','parallel','q'].filter(function(k){ return F[k]; }).map(function(k){ return '<button data-k="' + k + '">' + esc(F[k]) + ' ✕</button>'; }).join('');
+  $('active').innerHTML = act;
+  $('active').onclick = function(e){ var k = e.target.dataset.k; if (k){ F[k] = ''; filtersUi(); shopApply(); } };
+}
+function shopMore(){
+  $('grid').insertAdjacentHTML('beforeend', VIEW.slice(SHOWN, SHOWN + 96).map(tile).join(''));
+  SHOWN = Math.min(VIEW.length, SHOWN + 96);
+  $('more').hidden = SHOWN >= VIEW.length; $('more').textContent = 'Show more (' + (VIEW.length - SHOWN) + ' left)';
+}
+
+// ---------- card detail ----------
+function openCard(c, fromRoute){
+  var inLot = LOT.indexOf(c.id) >= 0, watched = WATCH.indexOf(c.id) >= 0;
+  var chips = [['player', c.player], ['team', c.team], ['set', c.set], ['parallel', c.parallel], ['year', c.year]].filter(function(x){ return x[1]; })
+    .map(function(x){ return '<button class="cchip" data-k="' + x[0] + '" data-v="' + esc(x[1]) + '">' + esc(x[1]) + '</button>'; }).join('');
+  var specs = [['Year', c.year], ['Set', c.set], ['Parallel', c.parallel], ['Card #', c.cardNo], ['Numbered', c.numbered], ['Graded', c.graded],
+    ['Autograph', yes(c.auto) ? 'Yes' : ''], ['Rookie', yes(c.rookie) ? 'Yes' : '']].filter(function(x){ return x[1]; })
+    .map(function(x){ return '<div><small>' + x[0] + '</small>' + esc(x[1]) + '</div>'; }).join('');
+  var price = c.pub === 'For sale' ? (c.discount && +c.discount < c.price ? '<s>' + money(c.price) + '</s>' + money(c.discount) : money(c.price)) : c.pub === 'Sold' ? 'Sold' : c.pub === 'My collection' ? 'From my collection' : 'Open to offers';
+  var acts = '';
+  if (c.pub === 'For sale') acts += '<a class="btn blue" target="_blank" rel="noopener" href="' + ebayUrl(c) + '">Buy on eBay</a>';
+  if (c.pub === 'For sale' || c.pub === 'Open to offers') acts += '<button class="btn ' + (inLot ? 'sec' : 'pri') + '" id="lotbtn">' + (inLot ? 'In your lot ✓' : 'Add to lot / offer') + '</button>';
+  if (c.pub !== 'Sold') acts += '<button class="btn sec" id="watchbtn">' + (watched ? '★ Watching' : '☆ Watch') + '</button>';
+  acts += '<button class="btn sec" id="sharebtn">Share</button>';
+  $('det').innerHTML = '<button class="x" id="x" aria-label="Close">&times;</button><div class="stage"><div class="tile' + (c.graded ? ' slab' : '') + '" id="bt"><div class="card"><div class="face front">' + badge(c) + face(c, 'front') + '<div class="holo"></div></div>' +
+    (c.back ? '<div class="face back">' + face(c, 'back') + '<div class="holo"></div></div>' : '') + '</div></div><div style="display:flex;gap:8px">' + (c.back ? '<button class="btn sec" id="flip">Flip</button>' : '') + '<button class="btn sec" id="zm">Zoom</button></div></div>' +
+    '<div class="info"><h2>' + esc(c.player || 'Card') + '</h2><div class="t">' + esc(c.title) + '</div><div class="price">' + price + '</div><div class="cchips">' + chips + '</div><div class="specs">' + specs + '</div><div class="dact">' + acts + '</div>' +
+    '<p class="note">' + (c.pub === 'For sale' ? 'Checkout happens on eBay, so you get eBay\'s buyer protection and my seller ratings. Buying several? Add them to a lot and send one offer.' : c.pub === 'Open to offers' ? 'This card isn\'t listed yet. Add it to a lot and send an offer; I\'ll set it up on eBay for you.' : c.pub === 'Sold' ? 'This one\'s gone. Join First Dibs to see cards like it before they hit eBay.' : 'Part of my personal collection.') + '</p></div>';
+  $('ov').classList.add('on'); document.body.style.overflow = 'hidden';
+  if (!fromRoute) history.pushState(null, '', '#/card/' + c.id);
+  $('det').onclick = function(e){
+    var id = e.target.id;
+    if (id === 'x') return closeCard();
+    if (id === 'flip') return $('bt').classList.toggle('flipped');
+    if (id === 'zm' || e.target.closest('#bt')) return $('bt').classList.toggle('zoomed');
+    if (id === 'lotbtn'){ if (LOT.indexOf(c.id) < 0){ LOT.push(c.id); LS.set('lot', LOT); cartCount(); toast('Added to your lot'); } openCart(); return; }
+    if (id === 'watchbtn'){ tog(WATCH, c.id); LS.set('watch', WATCH); openCard(c, true); return; }
+    if (id === 'sharebtn'){ var u = location.href.split('#')[0] + '#/card/' + c.id; if (navigator.share) navigator.share({ title: c.title, url: u }).catch(function(){}); else { try { navigator.clipboard.writeText(u); toast('Link copied'); } catch (er) { prompt('Copy link', u); } } return; }
+    var ch = e.target.closest('.cchip'); if (ch){ closeCard(true); go('#/shop?' + ch.dataset.k + '=' + encodeURIComponent(ch.dataset.v)); }
+  };
+}
+function closeCard(silent){
+  if (!$('ov').classList.contains('on')) return;
+  $('ov').classList.remove('on'); document.body.style.overflow = '';
+  if (!silent){ if (/#\/card\//.test(location.hash)) history.back(); }
+}
+$('ov').addEventListener('click', function(e){ if (e.target.id === 'ov') closeCard(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape'){ closeCard(); closeCart(); } });
+
+// ---------- lot cart ----------
+function cartCount(){ $('ccount').textContent = LOT.length; }
+function openCart(){
+  var items = LOT.map(function(id){ return BYID[id]; }).filter(Boolean);
+  var total = items.reduce(function(a, c){ return a + (nowPrice(c) || 0); }, 0);
+  $('cart').innerHTML = '<header><h3>Your lot (' + items.length + ')</h3><button class="x" style="position:static" id="cx">&times;</button></header><div class="citems">' +
+    (items.length ? items.map(function(c){ return '<div class="citem"><span class="th">' + (c.front ? '<img src="' + esc(c.front) + '" alt="">' : '') + '</span><div><b>' + esc(c.player || c.title) + '</b>' + esc([c.year, c.set, c.parallel].filter(String).join(' · ')) + '<br><span style="color:var(--ink2)">' + (c.pub === 'For sale' ? money(nowPrice(c)) : 'Open to offers') + '</span></div><button data-rm="' + esc(c.id) + '" aria-label="Remove">&times;</button></div>'; }).join('')
+      : '<p class="empty" style="padding:30px 0">No cards yet. Tap "Add to lot" on any card.</p>') + '</div>' +
+    (items.length ? '<div class="cfoot"><p style="margin:0 0 12px">Listed total: <b>' + money(total) + '</b></p><form class="form" id="lotf"><input class="hp" name="website" tabindex="-1" autocomplete="off">' +
+      '<label>Your offer for the lot ($)<input name="offer" inputmode="decimal" required placeholder="' + (total ? Math.floor(total * .85) : '') + '"></label>' +
+      '<label>Name<input name="name" required></label><label>Email or Instagram handle<input name="contact" required></label><label>Note (optional)<input name="note"></label>' +
+      '<button class="btn pri">Send offer to Shawn</button><p class="note" style="margin:0">I\'ll reply with an eBay offer or a combined lot listing, so you still check out once on eBay.</p></form></div>' : '');
+  $('cart').classList.add('on'); $('scrim').classList.add('on');
+  $('cx').onclick = closeCart;
+  $('cart').onclick = function(e){ var id = e.target.dataset.rm; if (id){ LOT.splice(LOT.indexOf(id), 1); LS.set('lot', LOT); cartCount(); openCart(); } };
+  if ($('lotf')) $('lotf').onsubmit = function(e){
+    e.preventDefault(); var f = this;
+    var data = { type: 'lot', website: f.website.value, name: f.name.value, contact: f.contact.value, offer: f.offer.value, note: f.note.value, asking: total.toFixed(2),
+      cards: items.map(function(c){ return '[' + c.id + '] ' + c.title + (c.pub === 'For sale' ? ' — ' + money(nowPrice(c)) : ' — offers'); }).join('\n') };
+    send(data, function(){ LOT = []; LS.set('lot', LOT); cartCount(); $('cart').innerHTML = '<header><h3>Offer sent</h3><button class="x" style="position:static" id="cx">&times;</button></header><div class="citems"><p>Thanks, ' + esc(data.name) + '! I\'ll get back to you at ' + esc(data.contact) + ' soon, usually within a day.</p></div>'; $('cx').onclick = closeCart; });
+  };
+}
+function closeCart(){ $('cart').classList.remove('on'); $('scrim').classList.remove('on'); }
+$('cartbtn').onclick = openCart; $('scrim').onclick = closeCart;
+$('burger').onclick = function(){ $('nav').classList.toggle('on'); };
+function send(data, ok){
+  if (!S.feedUrl){ toast('Preview: the form will send once the shop feed is connected'); return ok(); }
+  var body = Object.keys(data).map(function(k){ return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]); }).join('&');
+  fetch(S.feedUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body }).then(ok).catch(function(){ toast('Couldn\'t send. Please DM @' + S.instagram + ' instead.'); });
+}
+
+// ---------- First Dibs ----------
+function renderDibs(q){
+  var slip = q.from === 'slip';
+  $('app').innerHTML = '<div class="wrap page">' + (slip ? '<div class="panel" style="margin-bottom:22px;background:#f2fbf6;border-color:#cdeedb"><b>Thanks for your order!</b> I hope the card arrived safe and looks great. If anything\'s off, message me on eBay and I\'ll make it right.</div>' : '') +
+    '<h1>First Dibs</h1><p class="lead">Tell me who you collect and get first look at new cards before they hit eBay.</p><div class="panel"><form class="form" id="fd"><input class="hp" name="website" tabindex="-1" autocomplete="off">' +
+    '<label>Name<input name="name" required></label><label>Email<input name="email" type="email" placeholder="you@email.com"></label>' +
+    '<label>Instagram handle (optional)<input name="instagram" placeholder="@yourhandle"></label><label>eBay username (optional)<input name="ebay"></label>' +
+    '<label class="wide">Players or teams you collect<textarea name="players" rows="3" required placeholder="e.g. Puka Nacua, Rams rookies, Chris Chambers rainbows"></textarea></label>' +
+    '<label class="wide check"><input type="checkbox" name="optin" checked style="width:auto;margin-right:8px">Email me when matching cards come in (no spam, unsubscribe anytime)</label>' +
+    '<div class="wide"><button class="btn pri">Get First Dibs</button></div></form></div><p class="note">Your details stay with me and are only used to tell you about cards you collect.</p></div>';
+  $('fd').onsubmit = function(e){
+    e.preventDefault(); var f = this;
+    if (!f.email.value && !f.instagram.value) return toast('Add an email or Instagram handle so I can reach you');
+    send({ type: 'firstdibs', website: f.website.value, name: f.name.value, email: f.email.value, instagram: f.instagram.value, ebay: f.ebay.value, players: f.players.value, optin: f.optin.checked ? '1' : '', source: slip ? 'packing slip' : 'site' }, function(){
+      $('app').querySelector('.panel:last-of-type').innerHTML = '<h3 style="margin-top:0">You\'re on the list, ' + esc(f.name.value) + '!</h3><p>When ' + esc(f.players.value.split(/[,\n]/)[0]) + ' cards come in, you\'ll hear about them first.</p><a class="btn sec" href="#/shop">Browse the shop</a>';
+    });
+  };
+}
+
+// ---------- About ----------
+function renderAbout(){
+  var pc = CARDS.filter(function(c){ return c.pub === 'My collection'; });
+  $('app').innerHTML = '<div class="wrap page"><h1>About</h1>' + (S.about || []).map(function(p, i){ return '<p class="' + (i ? '' : 'lead') + '">' + esc(p) + '</p>'; }).join('') +
+    '<p><a class="btn pri" target="_blank" rel="noopener" href="' + storeUrl() + '">Visit the eBay store</a> <a class="btn sec" href="#/first-dibs">Join First Dibs</a></p>' +
+    quotesHtml().replace('section class="row"', 'section class="row" style="margin-top:34px"') +
+    (pc.length ? '<section class="row"><div class="rowhead"><h2>My collection</h2></div><div class="pcgrid">' + pc.map(tile).join('') + '</div></section>' : '') +
+    ((S.lookingFor || []).length ? '<section class="row"><div class="rowhead"><h2>Looking for</h2></div><div class="panel"><ul style="margin:0;padding-left:20px">' + S.lookingFor.map(function(l){ return '<li>' + esc(l) + '</li>'; }).join('') +
+      '</ul><p class="note">Have one? <a href="#/first-dibs">Send me a note through First Dibs</a> with what you have and your price. I don\'t take trade offers by DM.</p></div></section>' : '') + '</div>';
+}
+
+// ---------- FAQ ----------
+var TILES = [['AK',0,0,'x'],['ME',10,0,'e'],['WI',5,1,'m'],['VT',9,1,'e'],['NH',10,1,'e'],
+  ['WA',0,2,'w'],['ID',1,2,'w'],['MT',2,2,'p'],['ND',3,2,'p'],['MN',4,2,'m'],['IL',5,2,'m'],['MI',6,2,'m'],['NY',8,2,'e'],['MA',9,2,'e'],
+  ['OR',0,3,'w'],['NV',1,3,'w'],['WY',2,3,'p'],['SD',3,3,'p'],['IA',4,3,'m'],['IN',5,3,'m'],['OH',6,3,'m'],['PA',7,3,'e'],['NJ',8,3,'e'],['CT',9,3,'e'],['RI',10,3,'e'],
+  ['CA',0,4,'w'],['UT',1,4,'w'],['CO',2,4,'p'],['NE',3,4,'p'],['MO',4,4,'m'],['KY',5,4,'m'],['WV',6,4,'e'],['VA',7,4,'e'],['MD',8,4,'e'],['DE',9,4,'e'],
+  ['AZ',1,5,'w'],['NM',2,5,'p'],['KS',3,5,'p'],['AR',4,5,'m'],['TN',5,5,'m'],['NC',6,5,'e'],['SC',7,5,'e'],['DC',8,5,'e'],
+  ['OK',3,6,'p'],['LA',4,6,'m'],['MS',5,6,'m'],['AL',6,6,'m'],['GA',7,6,'e'],['HI',0,7,'x'],['TX',3,7,'p'],['FL',8,7,'e']];
+var BANDS = { w: ['#1d4ed8', 'West Coast & nearby: about 2–3 days'], p: ['#4f7cf0', 'Mountain & Plains: about 3–4 days'], m: ['#8aa7f5', 'Midwest & South: about 4–5 days'], e: ['#b9c9f8', 'East Coast: about 4–6 days'], x: ['#94a3b8', 'Alaska & Hawaii: about 5–8 days'] };
+function renderFaq(){
+  var map = '<div class="map">' + TILES.map(function(t){ return '<div title="' + t[0] + '" style="grid-column:' + (t[1] + 1) + ';grid-row:' + (t[2] + 1) + ';background:' + BANDS[t[3]][0] + (t[0] === 'CA' ? ';box-shadow:0 0 0 3px #111418 inset' : '') + '">' + t[0] + '</div>'; }).join('') + '</div>' +
+    '<div class="legend">' + Object.keys(BANDS).map(function(k){ return '<span><i style="background:' + BANDS[k][0] + '"></i>' + BANDS[k][1] + '</span>'; }).join('') + '</div>';
+  $('app').innerHTML = '<div class="wrap page"><h1>FAQ</h1><p class="lead">Shipping, offers and how buying works.</p>' +
+    '<div class="panel"><h3 style="margin-top:0">How long will my card take?</h3><p style="color:var(--ink2);margin-top:0">Cards ship from Canoga Park, CA (outlined) within 1 business day. Typical transit after that:</p>' + map + '</div>' +
+    '<div class="panel" style="margin-top:18px"><h3 style="margin-top:0">Shipping rates</h3><table class="rates">' + (S.shippingRates || []).map(function(r){ return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table></div>' +
+    '<div class="faq" style="margin-top:18px">' + [
+      ['How do I buy?', 'Tap Buy on eBay on any for-sale card. Checkout happens on eBay, so you get eBay\'s buyer protection and can see my seller ratings.'],
+      ['Can I make an offer?', 'Yes. Most listings accept Best Offers on eBay. For several cards, add them to a lot and send one offer from the Lot button.'],
+      ['How do lots work?', 'Add cards to your lot, enter your offer and send it. I\'ll reply with an eBay offer or a single combined listing so you check out once and pay shipping once.'],
+      ['What does "Open to offers" mean?', 'It\'s a card I own but haven\'t listed yet. Send an offer and I\'ll list it for you.'],
+      ['Do you combine shipping?', 'Yes. Cheaper cards combine in one envelope, and lots ship together.'],
+      ['What is First Dibs?', 'A free list: tell me who you collect and you\'ll see matching cards before they go up on eBay.']
+    ].map(function(q){ return '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>'; }).join('') + '</div>' +
+    '<p style="margin-top:22px"><a class="btn pri" target="_blank" rel="noopener" href="' + storeUrl() + '">Visit the eBay store</a></p></div>';
+}
+
+cartCount(); load();
+</script>
+</body>
+</html>

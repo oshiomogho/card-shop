@@ -30,9 +30,10 @@ window.SHOP = {
 
   // Card photos. Your own photos win when they exist:
   // 1) photoPattern: a link pattern for your lister's GitHub photos, with {sku} where the file name goes.
-  photoPattern: "",
-  // 2) tryEbayPhotos: try the photo from your own eBay listing first.
-  tryEbayPhotos: true,
+  photoPattern: "https://raw.githubusercontent.com/oshiomogho/card-photos/main/{sku}_front.jpg",
+  photoPatternBack: "https://raw.githubusercontent.com/oshiomogho/card-photos/main/{sku}_back.jpg",
+  // 2) tryEbayPhotos: tested Dec 5 and it doesn't work, so it stays off.
+  tryEbayPhotos: false,
   // 3) otherwise the photo saved in your sheet is used.
 
   hotNames: ["Chris Chambers", "Anthony Richardson", "Jerry Jeudy", "Spencer Rattler", "Shemar Stewart", "Jalen Royals"],

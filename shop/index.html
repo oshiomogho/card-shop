@@ -295,9 +295,9 @@ function load(){
 
 // ---------- photos: own eBay photo first, then lister photo, then the sheet's ----------
 function photos(c, side){
-  if (side === 'back') return c.back ? [c.back] : [];
+  if (side === 'back'){ var bl = []; if (c.back && c.own === 1) bl.push(c.back); if (S.photoPatternBack && /^\d{10}-\d{3}-/.test(c.sku || '') && c.own !== 1) bl.push(S.photoPatternBack.replace('{sku}', c.sku)); if (c.back && c.own !== 1) bl.push(c.back); return bl; }
   var list = [];
-  if (S.photoPattern && c.sku) list.push(S.photoPattern.replace('{sku}', encodeURIComponent(c.sku)));
+  if (S.photoPattern && /^\d{10}-\d{3}-/.test(c.sku || '') && c.own !== 1) list.push(S.photoPattern.replace('{sku}', encodeURIComponent(c.sku)));
   if (S.tryEbayPhotos && c.ebayId) list.push('https://i.ebayimg.com/images/i/' + c.ebayId + '-0-1/s-l500.jpg');
   if (c.front) list.push(c.front);
   return list;
@@ -509,7 +509,7 @@ function openCard(c){
   if (c.pub !== 'Sold') acts += '<button class="btn sec" id="watchbtn">' + (watched ? '★ Watching' : '☆ Watch') + '</button>';
   acts += '<button class="btn sec" id="sharebtn">Share</button>';
   $('det').innerHTML = '<button class="x" id="x" aria-label="Close">&times;</button><div class="stage"><div class="flipper" id="bt"><div class="cardf"><div class="face front">' + img(c, 'front') + '</div>' +
-    (c.back ? '<div class="face back">' + img(c, 'back') + '</div>' : '') + '</div></div><div style="display:flex;gap:8px">' + (c.back ? '<button class="btn sec" id="flip">Flip</button>' : '') + '<button class="btn sec" id="zm">Zoom</button></div></div>' +
+    (photos(c, 'back').length ? '<div class="face back">' + img(c, 'back') + '</div>' : '') + '</div></div><div style="display:flex;gap:8px">' + (photos(c, 'back').length ? '<button class="btn sec" id="flip">Flip</button>' : '') + '<button class="btn sec" id="zm">Zoom</button></div></div>' +
     '<div class="info">' + eyebrow(c) + '<h2>' + esc(c.player || 'Card') + '</h2><div class="t">' + esc(c.title) + '</div><div class="price">' + price + '</div><div class="cchips">' + chips + '</div><div class="specs">' + specs + '</div><div class="dact">' + acts + '</div>' +
     '<p class="note">' + (c.pub === 'For sale' ? 'Checkout happens on eBay, so you get eBay\'s buyer protection and my seller ratings. Buying several? Add them to a lot and send one offer.' : c.pub === 'Open to offers' ? 'Not listed yet. Add it to a lot and send an offer, and I\'ll set it up on eBay for you.' : c.pub === 'Sold' ? 'This one\'s gone. Join First Dibs to see cards like it before they hit eBay.' : 'Part of my personal collection.') + '</p></div>';
   $('ov').classList.add('on'); document.body.style.overflow = 'hidden';

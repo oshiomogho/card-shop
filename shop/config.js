@@ -6,18 +6,41 @@ window.SHOP = {
   ebayUser: "oshiomogho",
   instagram: "oshiomogho",
   trust: ["Top Rated Seller", "100% positive feedback", "Ships in 1 business day"],
-  // Paste the public Card Shop Feed web app URL here after deploying it (ends in /exec).
-  // Leave blank to use cards.json in this folder instead.
+
+  // Public Card Shop Feed web app URL (ends in /exec). Leave blank to use cards.json instead.
   feedUrl: "https://script.google.com/macros/s/AKfycbyumoqDA44LpQrD0w0HdiBplNo2Sxjs3xA5UZ0I6P1jLU6gOwLr4QBcHRb6kqyMsZ4k/exec",
-  // Banner art you design: put files in /banners and list them here, e.g. "banners/rams-week.jpg"
-  banners: [],
-  // Players to spotlight in "Hot names" (Card Desk's trending list can fill this later)
+
+  // Your logo in the menu bar, and the little icon in the browser tab. Swap the files in /images to change them.
+  logo: "images/logo.jpg",
+  favicon: "images/favicon.png",
+
+  // Optional art for the top of the homepage (e.g. "images/hero.jpg", about 2400x900).
+  // Leave blank for the built-in color glow.
+  heroImage: "",
+
+  // "Shop by" tiles under the hero. Each can have its own image ("images/tile-rookies.jpg"); without one it uses its colors.
+  tiles: [
+    { label: "Rookies", link: "#/shop?flag=rookie", colors: ["#ff3d7f", "#ff8a3d"] },
+    { label: "Autographs", link: "#/shop?flag=auto", colors: ["#7b2ff7", "#f107a3"] },
+    { label: "Numbered", link: "#/shop?flag=numbered", colors: ["#00a6ff", "#5b5bff"] },
+    { label: "Graded slabs", link: "#/shop?flag=graded", colors: ["#0f9b8e", "#3ad29f"] },
+    { label: "Rams", link: "#/shop?team=Los%20Angeles%20Rams", colors: ["#003594", "#ffa300"] },
+    { label: "Under $5", link: "#/shop?max=5", colors: ["#ffb000", "#ff5e3a"] }
+  ],
+
+  // Card photos. Your own photos win when they exist:
+  // 1) photoPattern: a link pattern for your lister's GitHub photos, with {sku} where the file name goes.
+  photoPattern: "",
+  // 2) tryEbayPhotos: try the photo from your own eBay listing first.
+  tryEbayPhotos: true,
+  // 3) otherwise the photo saved in your sheet is used.
+
   hotNames: ["Chris Chambers", "Anthony Richardson", "Jerry Jeudy", "Spencer Rattler", "Shemar Stewart", "Jalen Royals"],
   about: [
     "I'm Shawn, a lifelong football card collector and designer in Los Angeles. I got hooked around 2001 by an Adam Archuleta rookie card and never looked back.",
     "Collector's Choice by Oshiomogho is my eBay store: fair prices, careful packing and fast shipping, built one card at a time."
   ],
-  lookingFor: ["Adam Archuleta", "Oshiomogho Atogwe", "Lee Evans", "Chris Chambers", "Wisconsin Badgers", "And whatever else catches my eye as a Rams and Wisconsin Fan"],
+  lookingFor: ["Chris Chambers 2025 Mosaic and Prizm rainbow pieces", "Adam Archuleta autos and numbered cards", "Low-numbered Rams autos"],
   shippingRates: [
     ["Cards under $20", "eBay Standard Envelope (tracked). $1.21 for one card; extra cards combine in one envelope."],
     ["$20+ or thick cards", "USPS Ground Advantage at the real label cost plus $0.50 for supplies."],
